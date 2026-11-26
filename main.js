@@ -31,6 +31,8 @@ class Omada extends utils.Adapter {
         this.lastError = {};
         /** devices per site (cache for WAN status) */
         this.deviceCache = {};
+        /** siteId -> timestamp of the last AP / switch statistics */
+        this.lastDeviceStats = {};
         /** mac -> {siteId, lastPresent, objectId} for clients currently known */
         this.clientInfo = new Map();
         /** watchlist: objectKey -> {mac, name} */
@@ -42,6 +44,13 @@ class Omada extends utils.Adapter {
 
     async onReady() {
         await this.setStateAsync('info.connection', false, true);
+        // settings added in newer versions are missing in existing instances until they are saved: use defaults
+        const defaults = require('./io-package.json').native;
+        for (const [key, val] of Object.entries(defaults)) {
+            if (this.config[key] === undefined || this.config[key] === null) {
+                this.config[key] = val;
+            }
+        }
         const c = this.config;
 
         if (!c.controllerUrl || !c.clientId || !c.clientSecret) {
@@ -265,6 +274,34 @@ class Omada extends utils.Adapter {
         await this.ensureObject(base, 'channel', { name: 'Site overview' });
         await this.writeStates(base, F.mapFields(data || {}, F.OVERVIEW));
         await this.writeRawJson(base, data);
+        const c = this.config;
+        if (c.wifiOnboarding) {
+            await this.guard(`onboarding:${site.key}`, async () => {
+                const hours = Math.max(1, Number(c.onboardingHours) || 24);
+                const d = await this.api.getAssociationTimeDistribution(site.siteId, hours);
+                await this.ensureObject(`${base}.onboarding`, 'channel', { name: `WiFi clients onboarding time (last ${hours} h)` });
+                await this.writeStates(`${base}.onboarding`, F.mapFields(d || {}, F.ONBOARDING));
+            });
+        }
+        if (c.wifiRssi) {
+            await this.guard(`rssi:${site.key}`, async () => {
+                const d = (await this.api.getRssiDistribution(site.siteId)) || {};
+                await this.ensureObject(`${base}.rssi`, 'channel', { name: 'WiFi clients per RSSI range' });
+                const parts = [
+                    ['all', d, 'all bands'],
+                    ['band2g', d.distribution2G, '2.4 GHz'],
+                    ['band5g', d.distribution5G, '5 GHz'],
+                    ['band6g', d.distribution6G, '6 GHz'],
+                ];
+                for (const [key, src, name] of parts) {
+                    if (!src) {
+                        continue;
+                    }
+                    await this.ensureObject(`${base}.rssi.${key}`, 'channel', { name: `Clients with RSSI (${name})` });
+                    await this.writeStates(`${base}.rssi.${key}`, F.mapFields(src, F.RSSI));
+                }
+            });
+        }
         await this.sweep(base);
     }
 
@@ -276,10 +313,24 @@ class Omada extends utils.Adapter {
         return res.data || [];
     }
 
+    /**
+     * Object keys of the devices of a site (name or MAC, depending on the settings).
+     *
+     * @param {any[]} devices
+     */
+    deviceKeys(devices) {
+        return F.buildKeys(
+            devices.map((d) => ({ id: F.normalizeMac(d.mac), name: d.name })).filter((d) => d.id),
+            this.config.objectIdMode === 'mac' ? 'mac' : 'name',
+        );
+    }
+
     async pollDevices(site) {
         const c = this.config;
         const types = { ap: c.devicesAp, switch: c.devicesSwitch, gateway: c.devicesGateway };
-        const devices = (await this.fetchDevices(site)).filter((d) => types[d.type] !== false);
+        const all = await this.fetchDevices(site);
+        const keys = this.deviceKeys(all);
+        const devices = all.filter((d) => types[d.type] !== false);
         const base = `sites.${site.key}.devices`;
         await this.ensureObject(base, 'channel', { name: 'Omada devices' });
 
@@ -288,7 +339,7 @@ class Omada extends utils.Adapter {
             if (!mac) {
                 continue;
             }
-            const id = `${base}.${mac}`;
+            const id = `${base}.${keys.get(mac)}`;
             await this.ensureObject(id, 'channel', { name: dev.name || mac }, { mac, siteId: site.siteId, type: dev.type });
             const states = c.devicesLevel === 'all' ? F.flatten(dev) : F.mapFields(dev, F.fieldsFor(F.DEVICE, c.devicesLevel));
             await this.writeStates(id, states);
@@ -311,7 +362,103 @@ class Omada extends utils.Adapter {
             }
         }
         await this.writeRawJson(base, devices);
+
+        // additional AP / switch statistics with their own (longer) interval
+        const statsInterval = Math.max(MIN_INTERVAL, Number(c.deviceStatsInterval) || 300) * 1000;
+        const due = Date.now() - (this.lastDeviceStats[site.siteId] || 0) >= statsInterval - 2000;
+        if (due && (c.apClients || c.apRadioStats || c.apHealth || c.switchClients || c.switchHealth)) {
+            this.lastDeviceStats[site.siteId] = Date.now();
+            await this.pollDeviceStats(site, devices, keys, base);
+        }
         await this.sweep(base);
+    }
+
+    /**
+     * @param {any} site
+     * @param {any[]} devices
+     * @param {Map<string, string>} keys
+     * @param {string} base
+     */
+    async pollDeviceStats(site, devices, keys, base) {
+        const c = this.config;
+        const window = Math.max(5, Number(c.healthWindow) || 60);
+        /** @type {Map<string, {total: number, b2g: number, b5g: number, b6g: number}>} */
+        const counts = new Map();
+        const hasAp = devices.some((d) => d.type === 'ap');
+        const hasSwitch = devices.some((d) => d.type === 'switch');
+        if ((c.apClients && hasAp) || (c.switchClients && hasSwitch)) {
+            const ok = await this.guard(`deviceClients:${site.key}`, async () => {
+                const res = await this.api.getClients(site.siteId, {});
+                for (const cl of res.data || []) {
+                    const mac = F.normalizeMac(cl.wireless ? cl.apMac : cl.switchMac || cl.gatewayMac);
+                    if (!mac) {
+                        continue;
+                    }
+                    const cnt = counts.get(mac) || { total: 0, b2g: 0, b5g: 0, b6g: 0 };
+                    cnt.total++;
+                    if (cl.wireless) {
+                        cl.radioId === 0 ? cnt.b2g++ : cl.radioId === 3 ? cnt.b6g++ : cnt.b5g++;
+                    }
+                    counts.set(mac, cnt);
+                }
+            });
+            if (!ok) {
+                counts.clear();
+                counts.set('failed', { total: 0, b2g: 0, b5g: 0, b6g: 0 });
+            }
+        }
+        const countStates = (mac, wireless) => {
+            const cnt = counts.get(mac) || { total: 0, b2g: 0, b5g: 0, b6g: 0 };
+            const num = (id, val, name) => ({ id, val, common: { name, type: 'number', role: 'value' } });
+            const out = [num('clients', cnt.total, 'Connected clients')];
+            if (wireless) {
+                out.push(num('clients2g', cnt.b2g, 'Clients 2.4 GHz'), num('clients5g', cnt.b5g, 'Clients 5 GHz'), num('clients6g', cnt.b6g, 'Clients 6 GHz'));
+            }
+            return out;
+        };
+
+        for (const dev of devices) {
+            const mac = F.normalizeMac(dev.mac);
+            if (!mac || dev.status !== 1) {
+                continue;
+            }
+            const id = `${base}.${keys.get(mac)}`;
+            if (dev.type === 'ap') {
+                if (c.apClients && !counts.has('failed')) {
+                    await this.writeStates(id, countStates(mac, true));
+                }
+                if (c.apRadioStats) {
+                    await this.guard(`radios:${dev.name || mac}`, async () => {
+                        const r = (await this.api.getApRadios(site.siteId, mac)) || {};
+                        for (const [ch, trafficKey, channelKey, name] of F.RADIO_BANDS) {
+                            if (!r[trafficKey] && !r[channelKey]) {
+                                continue;
+                            }
+                            await this.ensureObject(`${id}.${ch}`, 'channel', { name: `Radio ${name}` });
+                            await this.writeStates(`${id}.${ch}`, F.mapRadio(r[channelKey], r[trafficKey]));
+                        }
+                    });
+                }
+                if (c.apHealth) {
+                    await this.guard(`apHealth:${dev.name || mac}`, async () => {
+                        const h = (await this.api.getApHealth(site.siteId, mac, window)) || {};
+                        await this.ensureObject(`${id}.health`, 'channel', { name: `Health (average of the last ${window} min)` });
+                        await this.writeStates(`${id}.health`, F.mapFields(h, F.AP_HEALTH));
+                    });
+                }
+            } else if (dev.type === 'switch') {
+                if (c.switchClients && !counts.has('failed')) {
+                    await this.writeStates(id, countStates(mac, false));
+                }
+                if (c.switchHealth) {
+                    await this.guard(`switchHealth:${dev.name || mac}`, async () => {
+                        const h = (await this.api.getSwitchHealth(site.siteId, mac, window)) || {};
+                        await this.ensureObject(`${id}.health`, 'channel', { name: `Health (average of the last ${window} min)` });
+                        await this.writeStates(`${id}.health`, F.mapFields(h, F.SWITCH_HEALTH));
+                    });
+                }
+            }
+        }
     }
 
     // ---------------------------------------------------------------- WAN
@@ -331,7 +478,7 @@ class Omada extends utils.Adapter {
             const mac = F.normalizeMac(gw.mac);
             const ports = (await this.api.getWanStatus(site.siteId, mac)) || [];
             const wanPorts = (Array.isArray(ports) ? ports : []).filter((p) => p.mode === undefined || p.mode === 0);
-            const gwId = `${base}.${mac}`;
+            const gwId = `${base}.${this.deviceKeys(cache.data).get(mac)}`;
             await this.ensureObject(gwId, 'folder', { name: gw.name || mac });
             for (const port of wanPorts) {
                 const portKey = F.sanitizeId(port.name || `port${port.port}`);
@@ -386,34 +533,63 @@ class Omada extends utils.Adapter {
         await this.ensureObject(base, 'channel', { name: 'Clients' });
         const now = Date.now();
         const present = new Set();
+        const clients = (res.data || []).filter((cl) => F.normalizeMac(cl.mac));
+        const keys = F.buildKeys(
+            clients.map((cl) => ({ id: F.normalizeMac(cl.mac), name: cl.name || cl.hostName })),
+            this.config.objectIdMode === 'mac' ? 'mac' : 'name',
+        );
 
-        for (const client of res.data || []) {
+        // first run after start: register already existing client channels
+        /** @type {Array<{mac: string, objectId: string}>} */
+        let existing = [];
+        if (!this.sweepDone.has(base)) {
+            const rows = await this.getObjectViewAsync('system', 'channel', {
+                startkey: `${this.namespace}.${base}.`,
+                endkey: `${this.namespace}.${base}.\u9999`,
+            });
+            existing = rows.rows
+                .filter((row) => row.id.split('.').length === this.namespace.split('.').length + 4)
+                .map((row) => ({
+                    mac: F.normalizeMac((row.value && row.value.native && row.value.native.mac) || row.id.split('.').pop()),
+                    objectId: row.id.slice(this.namespace.length + 1),
+                }))
+                .filter((e) => e.mac);
+            this.sweepDone.add(base);
+        }
+
+        // object ids currently used by other (offline) clients of this site
+        const usedBy = new Map();
+        for (const [mac, info] of this.clientInfo) {
+            info.siteId === site.siteId && usedBy.set(info.objectId, mac);
+        }
+
+        for (const client of clients) {
             const mac = F.normalizeMac(client.mac);
-            if (!mac) {
-                continue;
-            }
             present.add(mac);
-            const id = `${base}.${mac}`;
+            let id = `${base}.${keys.get(mac)}`;
+            if (usedBy.has(id) && usedBy.get(id) !== mac) {
+                id = `${base}.${keys.get(mac)}_${mac}`;
+            }
+            const old = this.clientInfo.get(mac);
+            if (old && old.objectId !== id) {
+                // renamed client: remove the object with the old id
+                await this.delObjectAsync(old.objectId, { recursive: true });
+                this.forgetObjects(old.objectId);
+            }
             await this.ensureObject(id, 'channel', { name: client.name || client.hostName || mac }, { mac });
             await this.writeStates(id, this.clientStates(client));
             await this.ensureClientControls(id);
             this.clientInfo.set(mac, { siteId: site.siteId, lastPresent: now, objectId: id });
         }
 
-        // clients that are known as objects but no longer online
-        if (!this.sweepDone.has(base)) {
-            // first run after start: register already existing client channels
-            const existing = await this.getObjectViewAsync('system', 'channel', {
-                startkey: `${this.namespace}.${base}.`,
-                endkey: `${this.namespace}.${base}.香`,
-            });
-            for (const row of existing.rows) {
-                const mac = row.id.split('.').pop();
-                if (!present.has(mac) && !this.clientInfo.has(mac)) {
-                    this.clientInfo.set(mac, { siteId: site.siteId, lastPresent: now, objectId: row.id.slice(this.namespace.length + 1) });
-                }
+        for (const e of existing) {
+            const info = this.clientInfo.get(e.mac);
+            if (info && info.objectId !== e.objectId) {
+                // object of a renamed client or from the other id mode
+                await this.delObjectAsync(e.objectId, { recursive: true });
+            } else if (!info) {
+                this.clientInfo.set(e.mac, { siteId: site.siteId, lastPresent: now, objectId: e.objectId });
             }
-            this.sweepDone.add(base);
         }
         const removeAfter = (Number(this.config.clientsRemoveAfter) || 0) * 60 * 1000;
         for (const [mac, info] of this.clientInfo) {
@@ -473,9 +649,13 @@ class Omada extends utils.Adapter {
         const ssids = await this.api.getSsids(site.siteId);
         const base = `sites.${site.key}.ssids`;
         await this.ensureObject(base, 'channel', { name: 'SSIDs' });
+        const keys = F.buildKeys(
+            ssids.map((s) => ({ id: s.id || s.ssidId, name: s.name })),
+            this.config.objectIdMode === 'mac' ? 'mac' : 'name',
+        );
         for (const ssid of ssids) {
             const ssidId = ssid.id || ssid.ssidId;
-            const id = `${base}.${F.sanitizeId(ssidId)}`;
+            const id = `${base}.${keys.get(ssidId)}`;
             await this.ensureObject(id, 'channel', { name: `${ssid.name} (${ssid.wlanName})` }, { ssidId, wlanId: ssid.wlanId });
             const states = F.mapFields(ssid, F.SSID);
             const enabled = ssid.ssidEnable !== undefined ? ssid.ssidEnable : ssid.enable;
@@ -603,7 +783,7 @@ class Omada extends utils.Adapter {
                 return;
             }
             if (parts[2] === 'devices' && parts.length === 5 && this.config.deviceControl) {
-                const mac = parts[3];
+                const mac = await this.macOf(parts.slice(0, 4).join('.'), parts[3]);
                 if (parts[4] === 'reboot') {
                     await this.queueJob(() => this.api.rebootDevice(site.siteId, mac));
                     this.log.info(`Reboot of device ${mac} triggered`);
@@ -614,7 +794,7 @@ class Omada extends utils.Adapter {
                 return;
             }
             if (parts[2] === 'clients' && parts.length === 5) {
-                await this.clientCommand(parts[3], parts[4], state.val, site.siteId);
+                await this.clientCommand(await this.macOf(parts.slice(0, 4).join('.'), parts[3]), parts[4], state.val, site.siteId);
                 return;
             }
             if (parts[2] === 'ssids' && parts.length === 5 && parts[4] === 'enabled' && this.config.ssidControl) {
@@ -653,6 +833,17 @@ class Omada extends utils.Adapter {
             await this.queueJob(() => this.api.reconnectClient(sid, mac));
             this.log.info(`Reconnect of client ${mac} triggered`);
         }
+    }
+
+    /**
+     * MAC address stored in the native part of a device / client channel.
+     *
+     * @param {string} channelId
+     * @param {string} fallback
+     */
+    async macOf(channelId, fallback) {
+        const obj = await this.getObjectAsync(channelId);
+        return F.normalizeMac((obj && obj.native && obj.native.mac) || fallback);
     }
 
     /**
@@ -798,7 +989,7 @@ class Omada extends utils.Adapter {
 
         const siteObjs = await this.getObjectViewAsync('system', 'device', {
             startkey: `${this.namespace}.sites.`,
-            endkey: `${this.namespace}.sites.香`,
+            endkey: `${this.namespace}.sites.\u9999`,
         });
         for (const row of siteObjs.rows) {
             const siteId = row.id.slice(this.namespace.length + 1);

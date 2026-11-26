@@ -4,7 +4,10 @@
     "items": {
         "tabConnection": {
             "type": "panel",
-            "label": { "en": "Connection", "de": "Verbindung" },
+            "label": {
+                "en": "Connection",
+                "de": "Verbindung"
+            },
             "items": {
                 "helpConnection": {
                     "type": "staticText",
@@ -20,7 +23,10 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 8,
-                    "label": { "en": "Controller / interface access URL", "de": "Controller- / Interface-Zugriffs-URL" },
+                    "label": {
+                        "en": "Controller / interface access URL",
+                        "de": "Controller- / Interface-Zugriffs-URL"
+                    },
                     "help": {
                         "en": "e.g. https://192.168.0.2:8043 (software controller), https://192.168.0.2 (OC200/OC300) or https://euw1-omada-northbound.tplinkcloud.com (cloud)",
                         "de": "z.B. https://192.168.0.2:8043 (Software-Controller), https://192.168.0.2 (OC200/OC300) oder https://euw1-omada-northbound.tplinkcloud.com (Cloud)"
@@ -30,7 +36,10 @@
                     "type": "text",
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Omada ID (optional)", "de": "Omada ID (optional)" },
+                    "label": {
+                        "en": "Omada ID (optional)",
+                        "de": "Omada ID (optional)"
+                    },
                     "help": {
                         "en": "Leave empty for local controllers (determined automatically). Required for cloud controllers.",
                         "de": "Bei lokalen Controllern leer lassen (wird automatisch ermittelt). Bei Cloud-Controllern erforderlich."
@@ -41,14 +50,20 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 6,
-                    "label": { "en": "Client ID", "de": "Client ID" }
+                    "label": {
+                        "en": "Client ID",
+                        "de": "Client ID"
+                    }
                 },
                 "clientSecret": {
                     "type": "password",
                     "xs": 12,
                     "sm": 6,
                     "visible": true,
-                    "label": { "en": "Client Secret", "de": "Client Secret" }
+                    "label": {
+                        "en": "Client Secret",
+                        "de": "Client Secret"
+                    }
                 },
                 "ignoreTlsErrors": {
                     "type": "checkbox",
@@ -66,13 +81,19 @@
                     "sm": 3,
                     "min": 5,
                     "max": 120,
-                    "label": { "en": "Request timeout (s)", "de": "Timeout pro Anfrage (s)" }
+                    "label": {
+                        "en": "Request timeout (s)",
+                        "de": "Timeout pro Anfrage (s)"
+                    }
                 },
                 "sites": {
                     "type": "text",
                     "newLine": true,
                     "xs": 12,
-                    "label": { "en": "Sites (comma separated, empty = all)", "de": "Sites (kommagetrennt, leer = alle)" },
+                    "label": {
+                        "en": "Sites (comma separated, empty = all)",
+                        "de": "Sites (kommagetrennt, leer = alle)"
+                    },
                     "help": {
                         "en": "Names or IDs of the sites to read, e.g. Default",
                         "de": "Namen oder IDs der abzufragenden Sites, z.B. Default"
@@ -82,7 +103,10 @@
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "Data handling", "de": "Datenhandling" }
+                    "text": {
+                        "en": "Data handling",
+                        "de": "Datenhandling"
+                    }
                 },
                 "writeOnlyChanges": {
                     "type": "checkbox",
@@ -102,24 +126,63 @@
                         "en": "Additionally store the raw API response as JSON state",
                         "de": "Zusätzlich die API-Rohantwort als JSON-State speichern"
                     }
+                },
+                "objectIdMode": {
+                    "type": "select",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "label": {
+                        "en": "Object IDs of devices, clients and SSIDs",
+                        "de": "Objekt-IDs von Geräten, Clients und SSIDs"
+                    },
+                    "options": [
+                        {
+                            "value": "name",
+                            "label": {
+                                "en": "Name (e.g. shellyplug-s-Waschmaschine)",
+                                "de": "Name (z.B. shellyplug-s-Waschmaschine)"
+                            }
+                        },
+                        {
+                            "value": "mac",
+                            "label": {
+                                "en": "MAC address / ID (e.g. 08-3A-8D-C1-6B-11)",
+                                "de": "MAC-Adresse / ID (z.B. 08-3A-8D-C1-6B-11)"
+                            }
+                        }
+                    ],
+                    "help": {
+                        "en": "Duplicate names get the MAC as suffix. Renaming in the controller changes the object ID.",
+                        "de": "Doppelte Namen erhalten die MAC als Zusatz. Umbenennen im Controller ändert die Objekt-ID."
+                    }
                 }
             }
         },
         "tabSite": {
             "type": "panel",
-            "label": { "en": "Site & devices", "de": "Site & Geräte" },
+            "label": {
+                "en": "Site & devices",
+                "de": "Site & Geräte"
+            },
             "items": {
                 "headerOverview": {
                     "type": "header",
                     "size": 5,
-                    "text": { "en": "Site overview (counters)", "de": "Site-Übersicht (Zähler)" }
+                    "text": {
+                        "en": "Site overview (counters)",
+                        "de": "Site-Übersicht (Zähler)"
+                    }
                 },
                 "overviewEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "label": {
+                        "en": "Enabled",
+                        "de": "Aktiviert"
+                    },
                     "help": {
                         "en": "Clients (total/wired/wireless/guests), APs/switches/gateways online/offline, power consumption – 1 request per site",
                         "de": "Clients (gesamt/LAN/WLAN/Gäste), APs/Switches/Gateways online/offline, Stromverbrauch – 1 Anfrage pro Site"
@@ -131,20 +194,71 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.overviewEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
+                },
+                "wifiOnboarding": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "hidden": "!data.overviewEnabled",
+                    "label": {
+                        "en": "WiFi clients onboarding time",
+                        "de": "WLAN-Clients Onboarding-Zeit"
+                    },
+                    "help": {
+                        "en": "Number of connections per duration (<2 s … >10 s), failures – 1 request per site",
+                        "de": "Anzahl Verbindungen je Dauer (<2 s … >10 s), Fehlschläge – 1 Anfrage pro Site"
+                    }
+                },
+                "onboardingHours": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 1,
+                    "max": 720,
+                    "hidden": "!data.overviewEnabled || !data.wifiOnboarding",
+                    "label": {
+                        "en": "Time window (h)",
+                        "de": "Zeitraum (h)"
+                    }
+                },
+                "wifiRssi": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "hidden": "!data.overviewEnabled",
+                    "label": {
+                        "en": "Clients with RSSI (all bands)",
+                        "de": "Clients mit RSSI (alle Frequenzen)"
+                    },
+                    "help": {
+                        "en": "Number of WiFi clients per signal range, total and per 2.4/5/6 GHz – 1 request per site",
+                        "de": "Anzahl WLAN-Clients je Signalbereich, gesamt und je 2,4/5/6 GHz – 1 Anfrage pro Site"
+                    }
                 },
                 "headerDevices": {
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "Omada devices (APs, switches, gateways)", "de": "Omada-Geräte (APs, Switches, Gateways)" }
+                    "text": {
+                        "en": "Omada devices (APs, switches, gateways)",
+                        "de": "Omada-Geräte (APs, Switches, Gateways)"
+                    }
                 },
                 "devicesEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Enabled", "de": "Aktiviert" }
+                    "label": {
+                        "en": "Enabled",
+                        "de": "Aktiviert"
+                    }
                 },
                 "devicesInterval": {
                     "type": "number",
@@ -152,18 +266,42 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.devicesEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 },
                 "devicesLevel": {
                     "type": "select",
                     "xs": 12,
                     "sm": 5,
                     "hidden": "!data.devicesEnabled",
-                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "label": {
+                        "en": "Detail level",
+                        "de": "Detailstufe"
+                    },
                     "options": [
-                        { "value": "basic", "label": { "en": "Basic (10 values per device)", "de": "Basis (10 Werte pro Gerät)" } },
-                        { "value": "extended", "label": { "en": "Extended (20 values per device)", "de": "Erweitert (20 Werte pro Gerät)" } },
-                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                        {
+                            "value": "basic",
+                            "label": {
+                                "en": "Basic (10 values per device)",
+                                "de": "Basis (10 Werte pro Gerät)"
+                            }
+                        },
+                        {
+                            "value": "extended",
+                            "label": {
+                                "en": "Extended (20 values per device)",
+                                "de": "Erweitert (20 Werte pro Gerät)"
+                            }
+                        },
+                        {
+                            "value": "all",
+                            "label": {
+                                "en": "All fields of the API",
+                                "de": "Alle Felder der API"
+                            }
+                        }
                     ]
                 },
                 "devicesAp": {
@@ -172,21 +310,30 @@
                     "xs": 12,
                     "sm": 3,
                     "hidden": "!data.devicesEnabled",
-                    "label": { "en": "Access points", "de": "Access Points" }
+                    "label": {
+                        "en": "Access points",
+                        "de": "Access Points"
+                    }
                 },
                 "devicesSwitch": {
                     "type": "checkbox",
                     "xs": 12,
                     "sm": 3,
                     "hidden": "!data.devicesEnabled",
-                    "label": { "en": "Switches", "de": "Switches" }
+                    "label": {
+                        "en": "Switches",
+                        "de": "Switches"
+                    }
                 },
                 "devicesGateway": {
                     "type": "checkbox",
                     "xs": 12,
                     "sm": 3,
                     "hidden": "!data.devicesEnabled",
-                    "label": { "en": "Gateways", "de": "Gateways" }
+                    "label": {
+                        "en": "Gateways",
+                        "de": "Gateways"
+                    }
                 },
                 "deviceControl": {
                     "type": "checkbox",
@@ -198,18 +345,114 @@
                         "de": "Steuer-States anlegen (Neustart, Lokalisieren)"
                     }
                 },
+                "headerDeviceStats": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 6,
+                    "hidden": "!data.devicesEnabled",
+                    "text": {
+                        "en": "Additional AP / switch statistics",
+                        "de": "Zusätzliche AP-/Switch-Statistiken"
+                    }
+                },
+                "deviceStatsInterval": {
+                    "type": "number",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.devicesEnabled",
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    },
+                    "help": {
+                        "en": "Own interval, as these values need one request per device",
+                        "de": "Eigenes Intervall, da diese Werte je Gerät eine Anfrage benötigen"
+                    }
+                },
+                "healthWindow": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 5,
+                    "max": 1440,
+                    "hidden": "!data.devicesEnabled",
+                    "label": {
+                        "en": "Health average over (min)",
+                        "de": "Health-Mittelwert über (min)"
+                    }
+                },
+                "apClients": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "hidden": "!data.devicesEnabled || !data.devicesAp",
+                    "label": {
+                        "en": "AP: clients (total / per band)",
+                        "de": "AP: Clients (gesamt / je Band)"
+                    }
+                },
+                "apHealth": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 8,
+                    "hidden": "!data.devicesEnabled || !data.devicesAp",
+                    "label": {
+                        "en": "AP: channel usage, channel interference rate, wireless transmission quality (1 request per AP)",
+                        "de": "AP: Kanalauslastung, Kanal-Interferenzrate, WLAN-Übertragungsqualität (1 Anfrage pro AP)"
+                    }
+                },
+                "apRadioStats": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "hidden": "!data.devicesEnabled || !data.devicesAp",
+                    "label": {
+                        "en": "AP: radio statistics per band – channel, errors, retries, dropped, traffic, packets (1 request per AP)",
+                        "de": "AP: Funkstatistik je Frequenzband – Kanal, Fehler, Wiederholungen, Verworfen, Traffic, Pakete (1 Anfrage pro AP)"
+                    }
+                },
+                "switchClients": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "hidden": "!data.devicesEnabled || !data.devicesSwitch",
+                    "label": {
+                        "en": "Switch: clients",
+                        "de": "Switch: Clients"
+                    }
+                },
+                "switchHealth": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 8,
+                    "hidden": "!data.devicesEnabled || !data.devicesSwitch",
+                    "label": {
+                        "en": "Switch: packet loss rate, error frame rate, faulty ports, temperature (1 request per switch)",
+                        "de": "Switch: Paketverlustrate, Fehlerrahmenrate, fehlerhafte Ports, Temperatur (1 Anfrage pro Switch)"
+                    }
+                },
                 "headerWan": {
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "WAN status of the gateway", "de": "WAN-Status des Gateways" }
+                    "text": {
+                        "en": "WAN status of the gateway",
+                        "de": "WAN-Status des Gateways"
+                    }
                 },
                 "wanEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "label": {
+                        "en": "Enabled",
+                        "de": "Aktiviert"
+                    },
                     "help": {
                         "en": "Internet connection, IP, latency, packet loss, throughput (only WAN ports)",
                         "de": "Internetverbindung, IP, Latenz, Paketverlust, Durchsatz (nur WAN-Ports)"
@@ -221,32 +464,62 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.wanEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 },
                 "wanLevel": {
                     "type": "select",
                     "xs": 12,
                     "sm": 5,
                     "hidden": "!data.wanEnabled",
-                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "label": {
+                        "en": "Detail level",
+                        "de": "Detailstufe"
+                    },
                     "options": [
-                        { "value": "basic", "label": { "en": "Basic", "de": "Basis" } },
-                        { "value": "extended", "label": { "en": "Extended", "de": "Erweitert" } },
-                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                        {
+                            "value": "basic",
+                            "label": {
+                                "en": "Basic",
+                                "de": "Basis"
+                            }
+                        },
+                        {
+                            "value": "extended",
+                            "label": {
+                                "en": "Extended",
+                                "de": "Erweitert"
+                            }
+                        },
+                        {
+                            "value": "all",
+                            "label": {
+                                "en": "All fields of the API",
+                                "de": "Alle Felder der API"
+                            }
+                        }
                     ]
                 },
                 "headerSsids": {
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "SSIDs (WiFi networks)", "de": "SSIDs (WLAN-Netze)" }
+                    "text": {
+                        "en": "SSIDs (WiFi networks)",
+                        "de": "SSIDs (WLAN-Netze)"
+                    }
                 },
                 "ssidsEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Enabled", "de": "Aktiviert" }
+                    "label": {
+                        "en": "Enabled",
+                        "de": "Aktiviert"
+                    }
                 },
                 "ssidsInterval": {
                     "type": "number",
@@ -254,7 +527,10 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.ssidsEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 },
                 "ssidControl": {
                     "type": "checkbox",
@@ -270,14 +546,20 @@
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "Alerts", "de": "Alarme" }
+                    "text": {
+                        "en": "Alerts",
+                        "de": "Alarme"
+                    }
                 },
                 "alertsEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "label": {
+                        "en": "Enabled",
+                        "de": "Aktiviert"
+                    },
                     "help": {
                         "en": "Number of unresolved alerts and the latest alert",
                         "de": "Anzahl ungelöster Alarme und der neueste Alarm"
@@ -289,7 +571,10 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.alertsEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 },
                 "alertsMaxEntries": {
                     "type": "number",
@@ -298,20 +583,29 @@
                     "min": 0,
                     "max": 100,
                     "hidden": "!data.alertsEnabled",
-                    "label": { "en": "Alerts in JSON list (0 = none)", "de": "Alarme in JSON-Liste (0 = keine)" }
+                    "label": {
+                        "en": "Alerts in JSON list (0 = none)",
+                        "de": "Alarme in JSON-Liste (0 = keine)"
+                    }
                 },
                 "headerLed": {
                     "type": "header",
                     "newLine": true,
                     "size": 5,
-                    "text": { "en": "Device LEDs", "de": "Geräte-LEDs" }
+                    "text": {
+                        "en": "Device LEDs",
+                        "de": "Geräte-LEDs"
+                    }
                 },
                 "ledEnabled": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
                     "sm": 4,
-                    "label": { "en": "Read and switch LEDs of the site", "de": "LEDs der Site lesen und schalten" }
+                    "label": {
+                        "en": "Read and switch LEDs of the site",
+                        "de": "LEDs der Site lesen und schalten"
+                    }
                 },
                 "ledInterval": {
                     "type": "number",
@@ -319,26 +613,50 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "!data.ledEnabled",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 }
             }
         },
         "tabClients": {
             "type": "panel",
-            "label": { "en": "Clients", "de": "Clients" },
+            "label": {
+                "en": "Clients",
+                "de": "Clients"
+            },
             "items": {
                 "clientsMode": {
                     "type": "select",
                     "xs": 12,
                     "sm": 6,
-                    "label": { "en": "Clients", "de": "Clients" },
+                    "label": {
+                        "en": "Clients",
+                        "de": "Clients"
+                    },
                     "options": [
-                        { "value": "off", "label": { "en": "Off", "de": "Aus" } },
+                        {
+                            "value": "off",
+                            "label": {
+                                "en": "Off",
+                                "de": "Aus"
+                            }
+                        },
                         {
                             "value": "watchlist",
-                            "label": { "en": "Only clients from the watchlist (presence)", "de": "Nur Clients aus der Beobachtungsliste (Anwesenheit)" }
+                            "label": {
+                                "en": "Only clients from the watchlist (presence)",
+                                "de": "Nur Clients aus der Beobachtungsliste (Anwesenheit)"
+                            }
                         },
-                        { "value": "all", "label": { "en": "All online clients", "de": "Alle Online-Clients" } }
+                        {
+                            "value": "all",
+                            "label": {
+                                "en": "All online clients",
+                                "de": "Alle Online-Clients"
+                            }
+                        }
                     ]
                 },
                 "clientsInterval": {
@@ -347,7 +665,10 @@
                     "sm": 3,
                     "min": 10,
                     "hidden": "data.clientsMode === 'off'",
-                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                    "label": {
+                        "en": "Interval (s)",
+                        "de": "Intervall (s)"
+                    }
                 },
                 "clientsLevel": {
                     "type": "select",
@@ -355,11 +676,32 @@
                     "xs": 12,
                     "sm": 6,
                     "hidden": "data.clientsMode === 'off'",
-                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "label": {
+                        "en": "Detail level",
+                        "de": "Detailstufe"
+                    },
                     "options": [
-                        { "value": "basic", "label": { "en": "Basic (9 values per client)", "de": "Basis (9 Werte pro Client)" } },
-                        { "value": "extended", "label": { "en": "Extended (30 values per client)", "de": "Erweitert (30 Werte pro Client)" } },
-                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                        {
+                            "value": "basic",
+                            "label": {
+                                "en": "Basic (9 values per client)",
+                                "de": "Basis (9 Werte pro Client)"
+                            }
+                        },
+                        {
+                            "value": "extended",
+                            "label": {
+                                "en": "Extended (30 values per client)",
+                                "de": "Erweitert (30 Werte pro Client)"
+                            }
+                        },
+                        {
+                            "value": "all",
+                            "label": {
+                                "en": "All fields of the API",
+                                "de": "Alle Felder der API"
+                            }
+                        }
                     ]
                 },
                 "clientControl": {
@@ -378,11 +720,32 @@
                     "xs": 12,
                     "sm": 6,
                     "hidden": "data.clientsMode !== 'all'",
-                    "label": { "en": "Connection type", "de": "Verbindungsart" },
+                    "label": {
+                        "en": "Connection type",
+                        "de": "Verbindungsart"
+                    },
                     "options": [
-                        { "value": "all", "label": { "en": "Wired and wireless", "de": "LAN und WLAN" } },
-                        { "value": "wireless", "label": { "en": "Wireless only", "de": "Nur WLAN" } },
-                        { "value": "wired", "label": { "en": "Wired only", "de": "Nur LAN" } }
+                        {
+                            "value": "all",
+                            "label": {
+                                "en": "Wired and wireless",
+                                "de": "LAN und WLAN"
+                            }
+                        },
+                        {
+                            "value": "wireless",
+                            "label": {
+                                "en": "Wireless only",
+                                "de": "Nur WLAN"
+                            }
+                        },
+                        {
+                            "value": "wired",
+                            "label": {
+                                "en": "Wired only",
+                                "de": "Nur LAN"
+                            }
+                        }
                     ]
                 },
                 "clientsRemoveAfter": {
@@ -401,14 +764,20 @@
                     "newLine": true,
                     "xs": 12,
                     "hidden": "data.clientsMode !== 'watchlist'",
-                    "label": { "en": "Watchlist", "de": "Beobachtungsliste" },
+                    "label": {
+                        "en": "Watchlist",
+                        "de": "Beobachtungsliste"
+                    },
                     "showSecondAddAt": 10,
                     "items": [
                         {
                             "type": "text",
                             "attr": "name",
                             "width": "40%",
-                            "title": { "en": "Name (object ID)", "de": "Name (Objekt-ID)" },
+                            "title": {
+                                "en": "Name (object ID)",
+                                "de": "Name (Objekt-ID)"
+                            },
                             "filter": false,
                             "sort": true,
                             "default": ""
@@ -417,7 +786,10 @@
                             "type": "text",
                             "attr": "mac",
                             "width": "60%",
-                            "title": { "en": "MAC address", "de": "MAC-Adresse" },
+                            "title": {
+                                "en": "MAC address",
+                                "de": "MAC-Adresse"
+                            },
                             "filter": false,
                             "sort": false,
                             "default": ""

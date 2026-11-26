@@ -1,8 +1,12 @@
 {
     "common": {
         "name": "omada",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "news": {
+            "0.2.0": {
+                "en": "Object ids by name, WiFi onboarding time and RSSI distribution, AP radio statistics and health, switch health and client counts",
+                "de": "Objekt-IDs nach Namen, WLAN-Onboarding-Zeit und RSSI-Verteilung, AP-Funkstatistik und Health, Switch-Health und Client-Anzahl"
+            },
             "0.1.0": {
                 "en": "Initial release: Omada Open API (client credentials), selectable data categories with individual intervals and detail levels",
                 "de": "Erstveröffentlichung: Omada Open API (Client Credentials), auswählbare Datenkategorien mit eigenen Intervallen und Detailstufen"
@@ -16,8 +20,16 @@
             "en": "TP-Link Omada controller via Open API key with fine-grained control of the polled data",
             "de": "TP-Link Omada Controller über Open-API-Schlüssel mit genauer Auswahl der abgefragten Daten"
         },
-        "authors": ["staub79"],
-        "keywords": ["omada", "tp-link", "wifi", "network", "presence"],
+        "authors": [
+            "staub79"
+        ],
+        "keywords": [
+            "omada",
+            "tp-link",
+            "wifi",
+            "network",
+            "presence"
+        ],
         "license": "MIT",
         "platform": "Javascript/Node.js",
         "main": "main.js",
@@ -46,8 +58,12 @@
             }
         ]
     },
-    "encryptedNative": ["clientSecret"],
-    "protectedNative": ["clientSecret"],
+    "encryptedNative": [
+        "clientSecret"
+    ],
+    "protectedNative": [
+        "clientSecret"
+    ],
     "native": {
         "controllerUrl": "",
         "omadacId": "",
@@ -58,10 +74,12 @@
         "sites": "",
         "writeOnlyChanges": true,
         "rawJson": false,
-
+        "objectIdMode": "name",
         "overviewEnabled": true,
         "overviewInterval": 120,
-
+        "wifiOnboarding": false,
+        "onboardingHours": 24,
+        "wifiRssi": false,
         "devicesEnabled": true,
         "devicesInterval": 120,
         "devicesLevel": "basic",
@@ -69,11 +87,16 @@
         "devicesSwitch": true,
         "devicesGateway": true,
         "deviceControl": false,
-
+        "deviceStatsInterval": 300,
+        "healthWindow": 60,
+        "apClients": true,
+        "apRadioStats": false,
+        "apHealth": false,
+        "switchClients": true,
+        "switchHealth": false,
         "wanEnabled": false,
         "wanInterval": 60,
         "wanLevel": "basic",
-
         "clientsMode": "watchlist",
         "clientsInterval": 30,
         "clientsLevel": "basic",
@@ -81,15 +104,12 @@
         "clientsWatchlist": [],
         "clientsRemoveAfter": 60,
         "clientControl": false,
-
         "ssidsEnabled": false,
         "ssidsInterval": 300,
         "ssidControl": false,
-
         "alertsEnabled": false,
         "alertsInterval": 300,
         "alertsMaxEntries": 0,
-
         "ledEnabled": false,
         "ledInterval": 600
     },

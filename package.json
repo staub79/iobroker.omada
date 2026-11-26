@@ -1,6 +1,6 @@
 {
     "name": "iobroker.omada",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "TP-Link Omada controller via Open API key with fine-grained control of the polled data",
     "author": {
         "name": "staub79"

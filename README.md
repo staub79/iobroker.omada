@@ -43,18 +43,39 @@ ioBroker with objects and state updates._
 | Sites | kommagetrennte Namen oder IDs; leer = alle Sites |
 | Nur geänderte Werte schreiben | schreibt States nur bei Wertänderung (Standard: an) |
 | API-Rohantwort als JSON | legt zusätzlich je Kategorie einen `json`-State an (für eigene Skripte) |
+| Objekt-IDs | **Name** (Standard, z.B. `clients.shellyplug-s-WaschmaschineRe`) oder **MAC-Adresse / ID** (z.B. `clients.08-3A-8D-C1-6B-11`) für Geräte, Clients und SSIDs. Doppelte Namen erhalten die MAC als Zusatz. Wird ein Gerät im Controller umbenannt, ändert sich die Objekt-ID |
 
 ### Datenkategorien
 
 | Kategorie | Standard | Intervall | Inhalt | Anfragen pro Zyklus |
 | --- | --- | --- | --- | --- |
 | Site-Übersicht | an | 120 s | Clients gesamt/LAN/WLAN/Gäste, APs/Switches/Gateways online/offline, Ports, Stromverbrauch | 1 pro Site |
+| ↳ WLAN-Onboarding-Zeit | aus | wie Übersicht | Anzahl Verbindungsaufbauten < 2 s, 2–4 s, 4–6 s, 6–8 s, 8–10 s, > 10 s, Fehlschläge, Anteil < 10 s (Zeitraum einstellbar, Standard 24 h) | 1 pro Site |
+| ↳ Clients mit RSSI | aus | wie Übersicht | Anzahl WLAN-Clients je Signalbereich (> -45, -45…-55, -55…-65, -65…-71, < -72 dBm), gesamt und je 2,4/5/6 GHz | 1 pro Site |
 | Omada-Geräte | an | 120 s | pro AP/Switch/Gateway: Name, Modell, online, Status, IP, Uptime, Firmware, CPU, RAM. Gerätetypen einzeln abwählbar | 1 pro Site |
+| ↳ AP/Switch-Statistiken | siehe unten | 300 s | eigenes Intervall, siehe nächster Abschnitt | siehe unten |
 | WAN-Status | aus | 60 s | pro WAN-Port: verbunden, Internet, IP, Protokoll, Latenz, Paketverlust, Durchsatz (LAN-Ports werden ignoriert) | 1 pro Gateway |
 | Clients | Beobachtungsliste | 30 s | siehe unten | 1 pro Site |
 | SSIDs | aus | 300 s | pro SSID: Name, WLAN-Gruppe, Band, aktiviert (optional schaltbar), Gastnetz, VLAN | 1 + 1 pro WLAN-Gruppe |
 | Alarme | aus | 300 s | Anzahl ungelöster Alarme, neuester Alarm (Text/Zeit), optional die letzten N Alarme als JSON | 1 pro Site |
 | Geräte-LEDs | aus | 600 s | LED-Einstellung der Site, schaltbar | 1 pro Site |
+
+### Zusätzliche AP- und Switch-Statistiken
+
+Diese Werte haben ein eigenes Intervall (Standard 300 s), weil die meisten eine Anfrage pro Gerät brauchen.
+Health-Werte sind Mittelwerte über einen einstellbaren Zeitraum (Standard 60 min).
+
+| Option | Standard | States unter `devices.<Gerät>` | Anfragen |
+| --- | --- | --- | --- |
+| AP: Clients | an | `clients`, `clients2g`, `clients5g`, `clients6g` | 1 pro Site |
+| AP: Kanalauslastung / Interferenz / Übertragungsqualität | aus | `health.channelUsage2g/5g/6g`, `health.channelInterference2g/5g/6g`, `health.noiseFloor`, `health.transmissionScore`, `health.txRetryRate`, `health.txDropRate`, `health.score`, `health.incidents` | 1 pro AP |
+| AP: Funkstatistik je Frequenzband | aus | `radio2g`, `radio5g`, `radio5g2`, `radio6g` mit `channel`, `bandwidth`, `txPower`, `channelUsage`, `interference`, `rxUtil`, `txUtil`, `rx`/`tx` (Bytes), `rxPkts`/`txPkts`, `rxErrPkts`/`txErrPkts`, `rxRetryPkts`/`txRetryPkts`, `rxDropPkts`/`txDropPkts` | 1 pro AP |
+| Switch: Clients | an | `clients` | 1 pro Site (gemeinsam mit AP-Clients) |
+| Switch: Paketverlust / Fehlerrahmen / fehlerhafte Ports | aus | `health.packetLossRate`, `health.errorFrameRate`, `health.faultyPorts`, `health.temperature`, `health.score`, `health.incidents` | 1 pro Switch |
+
+Hinweis zu Multicast-Paketen pro Frequenzband: Die Open-API-Spezifikation enthält dafür kein Feld. Liefert dein
+Controller zusätzliche Zähler in der Funkstatistik (z.B. Multicast), legt der Adapter sie automatisch mit an.
+Werte, die ein Gerät nicht unterstützt (z.B. 6 GHz, Temperatur), werden nicht angelegt.
 
 **Detailstufen** (Geräte, WAN, Clients):
 
@@ -92,10 +113,14 @@ omada.0
     ├── refresh                           (Button)
     ├── led                               (schaltbar)
     ├── overview.totalClients …
-    ├── devices.<MAC>.online|cpuUtil|…|reboot|locate
-    ├── wan.<GatewayMAC>.<Port>.internet|latency|…
-    ├── clients.<MAC>.… / clients.count   (Modus „alle")
-    ├── ssids.<ID>.name|enabled|…
+    │   ├── onboarding.lessThan2s|…|failed
+    │   └── rssi.all|band2g|band5g|band6g.excellent|good|fair|poor|bad
+    ├── devices.<Name>.online|cpuUtil|…|clients|reboot|locate
+    │   ├── radio2g|radio5g|radio5g2|radio6g.channel|channelUsage|rxErrPkts|…   (AP)
+    │   └── health.channelUsage2g|…|packetLossRate|faultyPorts|…              (AP/Switch)
+    ├── wan.<Gateway>.<Port>.internet|latency|…
+    ├── clients.<Name>.… / clients.count  (Modus „alle")
+    ├── ssids.<Name>.name|enabled|…
     └── alerts.unresolved|latestText|latestTime|list
 ```
 
@@ -103,9 +128,9 @@ omada.0
 
 | State | Wirkung | Voraussetzung |
 | --- | --- | --- |
-| `sites.<Site>.devices.<MAC>.reboot` | Gerät neu starten | „Steuer-States anlegen" bei Geräten |
-| `sites.<Site>.devices.<MAC>.locate` | Lokalisieren (LED blinkt) ein/aus | dto. |
-| `sites.<Site>.ssids.<ID>.enabled` | SSID ein-/ausschalten (z.B. Gast-WLAN) | „SSIDs schalten erlauben" |
+| `sites.<Site>.devices.<Gerät>.reboot` | Gerät neu starten | „Steuer-States anlegen" bei Geräten |
+| `sites.<Site>.devices.<Gerät>.locate` | Lokalisieren (LED blinkt) ein/aus | dto. |
+| `sites.<Site>.ssids.<SSID>.enabled` | SSID ein-/ausschalten (z.B. Gast-WLAN) | „SSIDs schalten erlauben" |
 | `…clients.<…>.block` | Client sperren / entsperren | „Steuer-States anlegen" bei Clients |
 | `…clients.<…>.reconnect` | WLAN-Client neu verbinden | dto. |
 | `sites.<Site>.led` | LEDs aller Geräte der Site ein/aus | „LEDs lesen und schalten" |
@@ -124,6 +149,14 @@ npm run test:integration # startet den Adapter in einer ioBroker-Testinstanz geg
 Die API-Pfade basieren auf der offiziellen Omada-Open-API-Spezifikation.
 
 ## Changelog
+
+### 0.2.0 (2026-11-26)
+
+- (staub79) Objekt-IDs für Geräte, Clients und SSIDs nach Namen (umschaltbar auf MAC/ID)
+- (staub79) WLAN-Clients Onboarding-Zeit und Clients mit RSSI (gesamt und je Frequenzband)
+- (staub79) AP: Clients (je Band), Kanalauslastung, Kanal-Interferenzrate, Übertragungsqualität, Funkstatistik je Band (Fehler, Wiederholungen, Verworfen, Traffic, Pakete)
+- (staub79) Switch: Clients, Paketverlustrate, Fehlerrahmenrate, fehlerhafte Ports, Temperatur
+- (staub79) Neue Einstellungen gelten auch für bestehende Instanzen mit Standardwerten
 
 ### 0.1.0 (2026-11-26)
 
