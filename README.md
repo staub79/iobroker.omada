@@ -138,6 +138,17 @@ omada.0
 Alle Anfragen laufen nacheinander über eine Warteschlange, der Controller bekommt also keine parallelen Bursts.
 Abgelaufene Tokens werden automatisch erneuert.
 
+## Grafana-Dashboard
+
+`grafana/omada-dashboard.json` ist ein Dashboard für InfluxDB 2 (Flux) mit dem ioBroker-InfluxDB-Adapter
+(Measurement = State-ID, Field = `value`). Import in Grafana: Dashboards → New → Import → JSON hochladen.
+Oben im Dashboard Datenquelle, Bucket (Standard `iobroker`) und Site (Standard `HomE`) wählen.
+
+Panels: Clients RSSI, Clients Signal Level, AP-Clients je Band (gestapelt), CPU/RAM, Kanal-Interferenz,
+Kanalauslastung, TX Drop/Retry Rate. Die Abfragen filtern per Regex, z.B.
+`r["_measurement"] =~ /^omada\.0\.sites\.HomE\.clients\.[^.]+\.rssi$/`, neue Clients erscheinen also automatisch –
+sofern für ihre States die Aufzeichnung im InfluxDB-Adapter aktiviert ist.
+
 ## Entwicklung
 
 ```bash
