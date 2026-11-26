@@ -12,7 +12,8 @@ from(bucket: "${{bucket}}")
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
   |> filter(fn: (r) => r["_measurement"] =~ /^omada\\.0\\.sites\\.${{site:regex}}\\.{pattern}$/)
   |> filter(fn: (r) => r["_field"] == "value")
-  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
+  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: true)
+  |> fill(usePrevious: true)
   |> map(fn: (r) => {{
       parts = strings.split(v: r._measurement, t: ".")
       return {{r with series: {label}}}
