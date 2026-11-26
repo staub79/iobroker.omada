@@ -47,9 +47,16 @@ BASE_CUSTOM = {
 }
 
 
-def panel(pid, title, description, pattern, unit, with_metric=False, minv=None, maxv=None, stack=False):
+def panel(pid, title, description, pattern, unit, thresholds, with_metric=False, minv=None, maxv=None, stack=False):
     label = 'parts[5] + " " + parts[length(arr: parts) - 1]' if with_metric else "parts[5]"
     custom = copy.deepcopy(BASE_CUSTOM)
+    custom["thresholdsStyle"] = {"mode": "area"}
+    # soft axis limits so that all threshold regions are visible; larger values still extend the axis
+    soft_min, soft_max = SOFT_AXIS.get(title, (None, None))
+    if soft_min is not None:
+        custom["axisSoftMin"] = soft_min
+    if soft_max is not None:
+        custom["axisSoftMax"] = soft_max
     if stack:
         custom["stacking"]["mode"] = "normal"
         custom["fillOpacity"] = 30
@@ -58,7 +65,7 @@ def panel(pid, title, description, pattern, unit, with_metric=False, minv=None, 
         "custom": custom,
         "displayName": "${__field.labels.series}",
         "unit": unit,
-        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}, {"color": "red", "value": 80}]},
+        "thresholds": {"mode": "absolute", "steps": [{"color": c, "value": v} for v, c in thresholds]},
     }
     if minv is not None:
         defaults["min"] = minv
@@ -120,8 +127,8 @@ def panel(pid, title, description, pattern, unit, with_metric=False, minv=None, 
 PANELS = [
     ("RSSI", "omada.0.sites.<Site>.clients.*.rssi", r"clients\.[^.]+\.rssi", "dBm", {}),
     ("Signal Level", "omada.0.sites.<Site>.clients.*.signalLevel", r"clients\.[^.]+\.signalLevel", "percent", {"minv": 0, "maxv": 100}),
-    ("AP Clients je Frequenzband", "omada.0.sites.<Site>.devices.*.clients2g / clients5g / clients6g (gestapelt)",
-     r"devices\.[^.]+\.clients(2g|5g|6g)", "short", {"with_metric": True, "minv": 0, "stack": True}),
+    ("AP Clients je Frequenzband", "omada.0.sites.<Site>.devices.*.clients2g / clients5g / clients6g",
+     r"devices\.[^.]+\.clients(2g|5g|6g)", "short", {"with_metric": True, "minv": 0}),
     ("CPU / RAM", "omada.0.sites.<Site>.devices.*.cpuUtil / memUtil", r"devices\.[^.]+\.(cpuUtil|memUtil)", "percent",
      {"with_metric": True, "minv": 0, "maxv": 100}),
     ("Radio Interference", "omada.0.sites.<Site>.devices.*.health.channelInterference2g / 5g / 6g",
@@ -131,6 +138,34 @@ PANELS = [
     ("TX Rates", "omada.0.sites.<Site>.devices.*.health.txDropRate / txRetryRate",
      r"devices\.[^.]+\.health\.(txDropRate|txRetryRate)", "percent", {"with_metric": True, "minv": 0}),
 ]
+
+
+# Thresholds (shown as filled regions): list of (lower bound, colour); None = -infinity
+GREEN, YELLOW, ORANGE, RED = "green", "#EAB839", "orange", "red"
+THRESHOLDS = {
+    # dBm: > -60 very good, -60…-67 good (VoIP/streaming), -67…-75 weak, < -75 poor
+    "RSSI": [(None, RED), (-75, ORANGE), (-67, YELLOW), (-60, GREEN)],
+    # %: signal quality as shown by Omada
+    "Signal Level": [(None, RED), (30, ORANGE), (50, YELLOW), (70, GREEN)],
+    # clients per radio: up to ~25 fine, > 40 per radio overloaded
+    "AP Clients je Frequenzband": [(None, GREEN), (25, YELLOW), (40, RED)],
+    # %: CPU / memory utilization
+    "CPU / RAM": [(None, GREEN), (70, YELLOW), (85, RED)],
+    # %: channel interference (non-WiFi / neighbouring networks)
+    "Radio Interference": [(None, GREEN), (10, YELLOW), (20, ORANGE), (30, RED)],
+    # %: channel utilization (airtime)
+    "Radio Usage": [(None, GREEN), (40, YELLOW), (60, ORANGE), (80, RED)],
+    # %: TX retry / drop rate
+    "TX Rates": [(None, GREEN), (5, YELLOW), (15, ORANGE), (25, RED)],
+}
+
+
+SOFT_AXIS = {
+    "RSSI": (-90, -40),
+    "AP Clients je Frequenzband": (0, 50),
+    "Radio Interference": (0, 40),
+    "TX Rates": (0, 30),
+}
 
 
 def text_variable(name, label, value, description):
@@ -153,7 +188,7 @@ def build():
     items = []
     for i, (title, desc, pattern, unit, kw) in enumerate(PANELS, start=1):
         key = f"panel-{i}"
-        elements[key] = panel(i, title, desc, pattern, unit, **kw)
+        elements[key] = panel(i, title, desc, pattern, unit, THRESHOLDS[title], **kw)
         items.append({"kind": "AutoGridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": key}}})
     return {
         "apiVersion": "dashboard.grafana.app/v2",

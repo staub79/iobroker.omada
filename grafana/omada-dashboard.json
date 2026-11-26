@@ -103,8 +103,10 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
-                    }
+                      "mode": "area"
+                    },
+                    "axisSoftMin": -90,
+                    "axisSoftMax": -40
                   },
                   "displayName": "${__field.labels.series}",
                   "unit": "dBm",
@@ -112,12 +114,20 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "color": "red",
+                        "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 80
+                        "color": "orange",
+                        "value": -75
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": -67
+                      },
+                      {
+                        "color": "green",
+                        "value": -60
                       }
                     ]
                   }
@@ -223,7 +233,7 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
+                      "mode": "area"
                     }
                   },
                   "displayName": "${__field.labels.series}",
@@ -232,12 +242,20 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "color": "red",
+                        "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 80
+                        "color": "orange",
+                        "value": 30
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 50
+                      },
+                      {
+                        "color": "green",
+                        "value": 70
                       }
                     ]
                   },
@@ -301,7 +319,7 @@
               "transformations": []
             }
           },
-          "description": "omada.0.sites.<Site>.devices.*.clients2g / clients5g / clients6g (gestapelt)",
+          "description": "omada.0.sites.<Site>.devices.*.clients2g / clients5g / clients6g",
           "id": 3,
           "links": [],
           "title": "AP Clients je Frequenzband",
@@ -323,7 +341,7 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 30,
+                    "fillOpacity": 0,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -342,11 +360,13 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "normal"
+                      "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
-                    }
+                      "mode": "area"
+                    },
+                    "axisSoftMin": 0,
+                    "axisSoftMax": 50
                   },
                   "displayName": "${__field.labels.series}",
                   "unit": "short",
@@ -355,11 +375,15 @@
                     "steps": [
                       {
                         "color": "green",
-                        "value": 0
+                        "value": null
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 25
                       },
                       {
                         "color": "red",
-                        "value": 80
+                        "value": 40
                       }
                     ]
                   },
@@ -466,7 +490,7 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
+                      "mode": "area"
                     }
                   },
                   "displayName": "${__field.labels.series}",
@@ -476,11 +500,15 @@
                     "steps": [
                       {
                         "color": "green",
-                        "value": 0
+                        "value": null
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 70
                       },
                       {
                         "color": "red",
-                        "value": 80
+                        "value": 85
                       }
                     ]
                   },
@@ -588,8 +616,10 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
-                    }
+                      "mode": "area"
+                    },
+                    "axisSoftMin": 0,
+                    "axisSoftMax": 40
                   },
                   "displayName": "${__field.labels.series}",
                   "unit": "percent",
@@ -598,11 +628,19 @@
                     "steps": [
                       {
                         "color": "green",
-                        "value": 0
+                        "value": null
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 10
+                      },
+                      {
+                        "color": "orange",
+                        "value": 20
                       },
                       {
                         "color": "red",
-                        "value": 80
+                        "value": 30
                       }
                     ]
                   },
@@ -709,7 +747,7 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
+                      "mode": "area"
                     }
                   },
                   "displayName": "${__field.labels.series}",
@@ -719,7 +757,15 @@
                     "steps": [
                       {
                         "color": "green",
-                        "value": 0
+                        "value": null
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 40
+                      },
+                      {
+                        "color": "orange",
+                        "value": 60
                       },
                       {
                         "color": "red",
@@ -831,8 +877,10 @@
                       "mode": "none"
                     },
                     "thresholdsStyle": {
-                      "mode": "off"
-                    }
+                      "mode": "area"
+                    },
+                    "axisSoftMin": 0,
+                    "axisSoftMax": 30
                   },
                   "displayName": "${__field.labels.series}",
                   "unit": "percent",
@@ -841,11 +889,19 @@
                     "steps": [
                       {
                         "color": "green",
-                        "value": 0
+                        "value": null
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 5
+                      },
+                      {
+                        "color": "orange",
+                        "value": 15
                       },
                       {
                         "color": "red",
-                        "value": 80
+                        "value": 25
                       }
                     ]
                   },
