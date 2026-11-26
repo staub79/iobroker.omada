@@ -1,0 +1,55 @@
+{
+    "name": "iobroker.omada",
+    "version": "0.1.0",
+    "description": "TP-Link Omada controller via Open API key with fine-grained control of the polled data",
+    "author": {
+        "name": "staub79"
+    },
+    "homepage": "https://github.com/staub79/iobroker.omada",
+    "license": "MIT",
+    "keywords": [
+        "ioBroker",
+        "omada",
+        "tp-link",
+        "wifi",
+        "presence"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/staub79/iobroker.omada.git"
+    },
+    "engines": {
+        "node": ">= 18"
+    },
+    "dependencies": {
+        "@iobroker/adapter-core": "^3.2.3",
+        "axios": "^1.7.9"
+    },
+    "devDependencies": {
+        "@iobroker/testing": "^5.0.4",
+        "chai": "^4.5.0",
+        "chai-as-promised": "^7.1.2",
+        "mocha": "^10.8.2",
+        "sinon": "^19.0.2",
+        "sinon-chai": "^3.7.0"
+    },
+    "main": "main.js",
+    "files": [
+        "admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).json",
+        "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
+        "lib/",
+        "io-package.json",
+        "LICENSE",
+        "main.js"
+    ],
+    "scripts": {
+        "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
+        "test:package": "mocha test/package --exit",
+        "test:integration": "mocha test/integration --exit",
+        "test": "npm run test:js && npm run test:package"
+    },
+    "bugs": {
+        "url": "https://github.com/staub79/iobroker.omada/issues"
+    },
+    "readmeFilename": "README.md"
+}

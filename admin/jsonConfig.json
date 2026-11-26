@@ -1,0 +1,430 @@
+{
+    "i18n": false,
+    "type": "tabs",
+    "items": {
+        "tabConnection": {
+            "type": "panel",
+            "label": { "en": "Connection", "de": "Verbindung" },
+            "items": {
+                "helpConnection": {
+                    "type": "staticText",
+                    "newLine": true,
+                    "xs": 12,
+                    "text": {
+                        "en": "Create an app in the Omada controller under Global View > Settings > Platform Integration > Open API (mode: Client). Copy Client ID and Client Secret. The interface access address is the controller URL. Roles: 'Viewer' is enough for reading; switching SSIDs, blocking clients or rebooting devices needs an admin role.",
+                        "de": "Im Omada Controller unter Global View > Einstellungen > Plattform-Integration > Open API eine App anlegen (Modus: Client). Client ID und Client Secret übernehmen. Die Interface-Zugriffsadresse ist die Controller-URL. Rolle 'Viewer' reicht zum Lesen; SSIDs schalten, Clients sperren oder Geräte neu starten erfordert eine Admin-Rolle."
+                    }
+                },
+                "controllerUrl": {
+                    "type": "text",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 8,
+                    "label": { "en": "Controller / interface access URL", "de": "Controller- / Interface-Zugriffs-URL" },
+                    "help": {
+                        "en": "e.g. https://192.168.0.2:8043 (software controller), https://192.168.0.2 (OC200/OC300) or https://euw1-omada-northbound.tplinkcloud.com (cloud)",
+                        "de": "z.B. https://192.168.0.2:8043 (Software-Controller), https://192.168.0.2 (OC200/OC300) oder https://euw1-omada-northbound.tplinkcloud.com (Cloud)"
+                    }
+                },
+                "omadacId": {
+                    "type": "text",
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Omada ID (optional)", "de": "Omada ID (optional)" },
+                    "help": {
+                        "en": "Leave empty for local controllers (determined automatically). Required for cloud controllers.",
+                        "de": "Bei lokalen Controllern leer lassen (wird automatisch ermittelt). Bei Cloud-Controllern erforderlich."
+                    }
+                },
+                "clientId": {
+                    "type": "text",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "label": { "en": "Client ID", "de": "Client ID" }
+                },
+                "clientSecret": {
+                    "type": "password",
+                    "xs": 12,
+                    "sm": 6,
+                    "visible": true,
+                    "label": { "en": "Client Secret", "de": "Client Secret" }
+                },
+                "ignoreTlsErrors": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "label": {
+                        "en": "Accept self-signed certificate of the controller",
+                        "de": "Selbstsigniertes Zertifikat des Controllers akzeptieren"
+                    }
+                },
+                "requestTimeout": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 5,
+                    "max": 120,
+                    "label": { "en": "Request timeout (s)", "de": "Timeout pro Anfrage (s)" }
+                },
+                "sites": {
+                    "type": "text",
+                    "newLine": true,
+                    "xs": 12,
+                    "label": { "en": "Sites (comma separated, empty = all)", "de": "Sites (kommagetrennt, leer = alle)" },
+                    "help": {
+                        "en": "Names or IDs of the sites to read, e.g. Default",
+                        "de": "Namen oder IDs der abzufragenden Sites, z.B. Default"
+                    }
+                },
+                "headerGeneral": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "Data handling", "de": "Datenhandling" }
+                },
+                "writeOnlyChanges": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "label": {
+                        "en": "Only write changed values (fewer state updates)",
+                        "de": "Nur geänderte Werte schreiben (weniger State-Updates)"
+                    }
+                },
+                "rawJson": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 6,
+                    "label": {
+                        "en": "Additionally store the raw API response as JSON state",
+                        "de": "Zusätzlich die API-Rohantwort als JSON-State speichern"
+                    }
+                }
+            }
+        },
+        "tabSite": {
+            "type": "panel",
+            "label": { "en": "Site & devices", "de": "Site & Geräte" },
+            "items": {
+                "headerOverview": {
+                    "type": "header",
+                    "size": 5,
+                    "text": { "en": "Site overview (counters)", "de": "Site-Übersicht (Zähler)" }
+                },
+                "overviewEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "help": {
+                        "en": "Clients (total/wired/wireless/guests), APs/switches/gateways online/offline, power consumption – 1 request per site",
+                        "de": "Clients (gesamt/LAN/WLAN/Gäste), APs/Switches/Gateways online/offline, Stromverbrauch – 1 Anfrage pro Site"
+                    }
+                },
+                "overviewInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.overviewEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "headerDevices": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "Omada devices (APs, switches, gateways)", "de": "Omada-Geräte (APs, Switches, Gateways)" }
+                },
+                "devicesEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Enabled", "de": "Aktiviert" }
+                },
+                "devicesInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.devicesEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "devicesLevel": {
+                    "type": "select",
+                    "xs": 12,
+                    "sm": 5,
+                    "hidden": "!data.devicesEnabled",
+                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "options": [
+                        { "value": "basic", "label": { "en": "Basic (10 values per device)", "de": "Basis (10 Werte pro Gerät)" } },
+                        { "value": "extended", "label": { "en": "Extended (20 values per device)", "de": "Erweitert (20 Werte pro Gerät)" } },
+                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                    ]
+                },
+                "devicesAp": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 3,
+                    "hidden": "!data.devicesEnabled",
+                    "label": { "en": "Access points", "de": "Access Points" }
+                },
+                "devicesSwitch": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 3,
+                    "hidden": "!data.devicesEnabled",
+                    "label": { "en": "Switches", "de": "Switches" }
+                },
+                "devicesGateway": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 3,
+                    "hidden": "!data.devicesEnabled",
+                    "label": { "en": "Gateways", "de": "Gateways" }
+                },
+                "deviceControl": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "hidden": "!data.devicesEnabled",
+                    "label": {
+                        "en": "Create control states (reboot, locate)",
+                        "de": "Steuer-States anlegen (Neustart, Lokalisieren)"
+                    }
+                },
+                "headerWan": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "WAN status of the gateway", "de": "WAN-Status des Gateways" }
+                },
+                "wanEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "help": {
+                        "en": "Internet connection, IP, latency, packet loss, throughput (only WAN ports)",
+                        "de": "Internetverbindung, IP, Latenz, Paketverlust, Durchsatz (nur WAN-Ports)"
+                    }
+                },
+                "wanInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.wanEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "wanLevel": {
+                    "type": "select",
+                    "xs": 12,
+                    "sm": 5,
+                    "hidden": "!data.wanEnabled",
+                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "options": [
+                        { "value": "basic", "label": { "en": "Basic", "de": "Basis" } },
+                        { "value": "extended", "label": { "en": "Extended", "de": "Erweitert" } },
+                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                    ]
+                },
+                "headerSsids": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "SSIDs (WiFi networks)", "de": "SSIDs (WLAN-Netze)" }
+                },
+                "ssidsEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Enabled", "de": "Aktiviert" }
+                },
+                "ssidsInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.ssidsEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "ssidControl": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 5,
+                    "hidden": "!data.ssidsEnabled",
+                    "label": {
+                        "en": "Allow switching SSIDs on/off (e.g. guest WiFi)",
+                        "de": "SSIDs ein-/ausschalten erlauben (z.B. Gast-WLAN)"
+                    }
+                },
+                "headerAlerts": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "Alerts", "de": "Alarme" }
+                },
+                "alertsEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Enabled", "de": "Aktiviert" },
+                    "help": {
+                        "en": "Number of unresolved alerts and the latest alert",
+                        "de": "Anzahl ungelöster Alarme und der neueste Alarm"
+                    }
+                },
+                "alertsInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.alertsEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "alertsMaxEntries": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 5,
+                    "min": 0,
+                    "max": 100,
+                    "hidden": "!data.alertsEnabled",
+                    "label": { "en": "Alerts in JSON list (0 = none)", "de": "Alarme in JSON-Liste (0 = keine)" }
+                },
+                "headerLed": {
+                    "type": "header",
+                    "newLine": true,
+                    "size": 5,
+                    "text": { "en": "Device LEDs", "de": "Geräte-LEDs" }
+                },
+                "ledEnabled": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 4,
+                    "label": { "en": "Read and switch LEDs of the site", "de": "LEDs der Site lesen und schalten" }
+                },
+                "ledInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "!data.ledEnabled",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                }
+            }
+        },
+        "tabClients": {
+            "type": "panel",
+            "label": { "en": "Clients", "de": "Clients" },
+            "items": {
+                "clientsMode": {
+                    "type": "select",
+                    "xs": 12,
+                    "sm": 6,
+                    "label": { "en": "Clients", "de": "Clients" },
+                    "options": [
+                        { "value": "off", "label": { "en": "Off", "de": "Aus" } },
+                        {
+                            "value": "watchlist",
+                            "label": { "en": "Only clients from the watchlist (presence)", "de": "Nur Clients aus der Beobachtungsliste (Anwesenheit)" }
+                        },
+                        { "value": "all", "label": { "en": "All online clients", "de": "Alle Online-Clients" } }
+                    ]
+                },
+                "clientsInterval": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 3,
+                    "min": 10,
+                    "hidden": "data.clientsMode === 'off'",
+                    "label": { "en": "Interval (s)", "de": "Intervall (s)" }
+                },
+                "clientsLevel": {
+                    "type": "select",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "hidden": "data.clientsMode === 'off'",
+                    "label": { "en": "Detail level", "de": "Detailstufe" },
+                    "options": [
+                        { "value": "basic", "label": { "en": "Basic (9 values per client)", "de": "Basis (9 Werte pro Client)" } },
+                        { "value": "extended", "label": { "en": "Extended (30 values per client)", "de": "Erweitert (30 Werte pro Client)" } },
+                        { "value": "all", "label": { "en": "All fields of the API", "de": "Alle Felder der API" } }
+                    ]
+                },
+                "clientControl": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 6,
+                    "hidden": "data.clientsMode === 'off'",
+                    "label": {
+                        "en": "Create control states (block, reconnect)",
+                        "de": "Steuer-States anlegen (Sperren, Neu verbinden)"
+                    }
+                },
+                "clientsConnection": {
+                    "type": "select",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "hidden": "data.clientsMode !== 'all'",
+                    "label": { "en": "Connection type", "de": "Verbindungsart" },
+                    "options": [
+                        { "value": "all", "label": { "en": "Wired and wireless", "de": "LAN und WLAN" } },
+                        { "value": "wireless", "label": { "en": "Wireless only", "de": "Nur WLAN" } },
+                        { "value": "wired", "label": { "en": "Wired only", "de": "Nur LAN" } }
+                    ]
+                },
+                "clientsRemoveAfter": {
+                    "type": "number",
+                    "xs": 12,
+                    "sm": 6,
+                    "min": 0,
+                    "hidden": "data.clientsMode !== 'all'",
+                    "label": {
+                        "en": "Delete objects of offline clients after (min, 0 = never)",
+                        "de": "Objekte von Offline-Clients löschen nach (min, 0 = nie)"
+                    }
+                },
+                "clientsWatchlist": {
+                    "type": "table",
+                    "newLine": true,
+                    "xs": 12,
+                    "hidden": "data.clientsMode !== 'watchlist'",
+                    "label": { "en": "Watchlist", "de": "Beobachtungsliste" },
+                    "showSecondAddAt": 10,
+                    "items": [
+                        {
+                            "type": "text",
+                            "attr": "name",
+                            "width": "40%",
+                            "title": { "en": "Name (object ID)", "de": "Name (Objekt-ID)" },
+                            "filter": false,
+                            "sort": true,
+                            "default": ""
+                        },
+                        {
+                            "type": "text",
+                            "attr": "mac",
+                            "width": "60%",
+                            "title": { "en": "MAC address", "de": "MAC-Adresse" },
+                            "filter": false,
+                            "sort": false,
+                            "default": ""
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
