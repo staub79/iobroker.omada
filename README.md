@@ -140,9 +140,11 @@ Abgelaufene Tokens werden automatisch erneuert.
 
 ## Grafana-Dashboard
 
-`grafana/omada-dashboard.json` ist ein Dashboard für InfluxDB 2 (Flux) mit dem ioBroker-InfluxDB-Adapter
-(Measurement = State-ID, Field = `value`). Import in Grafana: Dashboards → New → Import → JSON hochladen.
-Oben im Dashboard Datenquelle, Bucket (Standard `iobroker`) und Site (Standard `HomE`) wählen.
+`grafana/omada-dashboard.json` ist ein Dashboard im Grafana-Format v2 (`dashboard.grafana.app/v2`, Grafana ≥ 12)
+für InfluxDB 2 (Flux) mit dem ioBroker-InfluxDB-Adapter (Measurement = State-ID, Field = `value`).
+Import in Grafana: Dashboards → New → Import → JSON hochladen. Oben im Dashboard Site (Standard `HomE`) und
+Bucket (Standard `iobroker`) anpassen. Die Datenquellen-UID steht in `grafana/build_dashboard.py` (`DATASOURCE`);
+nach einer Änderung dort `python3 grafana/build_dashboard.py` ausführen.
 
 Panels: Clients RSSI, Clients Signal Level, AP-Clients je Band (gestapelt), CPU/RAM, Kanal-Interferenz,
 Kanalauslastung, TX Drop/Retry Rate. Die Abfragen filtern per Regex, z.B.
